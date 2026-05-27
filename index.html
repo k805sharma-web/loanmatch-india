@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>LoanMatch India – Find Loans by CIBIL Score</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0B1F3A;--blue:#1A5CDB;--blue-light:#E8F0FE;--blue-mid:#4A7FE8;
+  --green:#0F7A4B;--green-light:#E6F4EF;--amber:#B85A00;--amber-light:#FEF3E2;
+  --red:#C0392B;--red-light:#FDEDEC;--purple:#5B3DAE;--purple-light:#F0EBFF;
+  --teal:#0B6E72;--teal-light:#E0F4F5;--pink:#A0295C;--pink-light:#FCEAF2;
+  --gray:#F5F6FA;--gray2:#E8EBF2;--gray3:#B0B8CC;--gray4:#6B7694;--dark:#1A1F35;
+  --white:#fff;--radius:10px;--shadow:0 2px 12px rgba(11,31,58,.10);
+}
+body{font-family:'Segoe UI',Arial,sans-serif;background:var(--gray);color:var(--dark);font-size:15px;line-height:1.6}
+a{text-decoration:none;color:inherit}
+.hide{display:none!important}
+
+/* NAV */
+nav{background:var(--navy);padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:58px;position:sticky;top:0;z-index:200;box-shadow:0 2px 12px rgba(0,0,0,.2)}
+.nav-logo{color:#fff;font-size:19px;font-weight:700;letter-spacing:-.3px;white-space:nowrap}
+.nav-logo span{color:#60AAFF}
+.nav-links{display:flex;gap:1.2rem;align-items:center}
+.nav-links a{color:#B0C4E8;font-size:13px;font-weight:500;cursor:pointer;transition:color .2s}
+.nav-links a:hover{color:#fff}
+.nav-cta{background:var(--blue);color:#fff;padding:7px 16px;border-radius:6px;font-size:13px;font-weight:700;cursor:pointer;border:none;white-space:nowrap}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,#0B1F3A 0%,#1A3A6B 100%);padding:3rem 1.5rem 2.5rem;text-align:center;color:#fff}
+.hero h1{font-size:clamp(22px,4vw,40px);font-weight:700;margin-bottom:.6rem;line-height:1.2}
+.hero h1 span{color:#60AAFF}
+.hero p{font-size:15px;color:#B0C4E8;max-width:540px;margin:0 auto 1.5rem}
+.hero-stats{display:flex;justify-content:center;gap:1.5rem;flex-wrap:wrap}
+.hero-stat .num{font-size:26px;font-weight:700;color:#60AAFF}
+.hero-stat .lbl{font-size:11px;color:#8BAED4}
+
+/* TABS NAV */
+.page-tabs{background:var(--white);border-bottom:2px solid var(--gray2);position:sticky;top:58px;z-index:150;overflow-x:auto;white-space:nowrap}
+.page-tabs::-webkit-scrollbar{height:3px}
+.page-tabs::-webkit-scrollbar-thumb{background:var(--gray2)}
+.tab-btn{display:inline-block;padding:12px 20px;font-size:13px;font-weight:600;color:var(--gray4);cursor:pointer;border-bottom:3px solid transparent;transition:all .18s}
+.tab-btn.active{color:var(--blue);border-bottom-color:var(--blue)}
+.tab-btn:hover:not(.active){color:var(--dark)}
+
+/* PAGE */
+.page{display:none;max-width:960px;margin:1.5rem auto;padding:0 1rem}
+.page.active{display:block}
+.sec-title{font-size:19px;font-weight:700;color:var(--navy);margin-bottom:1.25rem;padding-bottom:.5rem;border-bottom:2px solid var(--blue-light)}
+
+/* CARDS */
+.card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:1.5rem;margin-bottom:1.25rem}
+.card h2{font-size:17px;font-weight:700;color:var(--navy);margin-bottom:1.1rem}
+
+/* FORM */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:540px){.form-grid{grid-template-columns:1fr}}
+.fg{display:flex;flex-direction:column;gap:4px}
+.fg label{font-size:12px;color:var(--gray4);font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.fg select,.fg input{padding:9px 12px;border:1.5px solid var(--gray2);border-radius:8px;font-size:14px;color:var(--dark);background:var(--white);outline:none;transition:border .2s;width:100%}
+.fg select:focus,.fg input:focus{border-color:var(--blue)}
+.fg small{font-size:11px;color:var(--gray3)}
+
+/* CIBIL SLIDER */
+.cibil-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.cibil-val{font-size:26px;font-weight:700;min-width:54px}
+.cibil-tag{font-size:12px;padding:3px 10px;border-radius:12px;font-weight:700}
+.meter-bar{height:10px;border-radius:5px;background:linear-gradient(90deg,#E24B4A 0%,#EF9F27 25%,#F5C842 42%,#27AE60 62%,#1A5CDB 100%);position:relative;margin:6px 0 3px}
+.meter-thumb{position:absolute;top:-5px;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--navy);transform:translateX(-50%);transition:left .35s;pointer-events:none}
+.meter-lbls{display:flex;justify-content:space-between;font-size:10px;color:var(--gray3)}
+.btn-main{width:100%;margin-top:1.1rem;padding:13px;background:var(--blue);color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;letter-spacing:.3px;transition:background .2s}
+.btn-main:hover{background:#0F4BC4}
+
+/* FILTER */
+.filter-row{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:.9rem;align-items:center}
+.pill{padding:5px 13px;border-radius:20px;border:1.5px solid var(--gray2);background:var(--white);font-size:12px;color:var(--gray4);cursor:pointer;transition:all .15s;font-weight:500}
+.pill.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.sort-sel{margin-left:auto;padding:5px 10px;border:1.5px solid var(--gray2);border-radius:8px;font-size:12px;color:var(--dark);background:var(--white);outline:none}
+
+/* COMPARE TOGGLE */
+.compare-bar{position:fixed;bottom:0;left:0;right:0;background:var(--navy);color:#fff;padding:10px 1.5rem;display:flex;align-items:center;justify-content:space-between;z-index:300;transform:translateY(100%);transition:transform .3s}
+.compare-bar.show{transform:translateY(0)}
+.compare-names{font-size:13px;font-weight:600;flex:1}
+.btn-compare-go{background:#60AAFF;color:var(--navy);border:none;padding:8px 18px;border-radius:6px;font-weight:700;font-size:13px;cursor:pointer;margin-left:12px}
+.btn-compare-clear{background:transparent;color:#aaa;border:none;font-size:12px;cursor:pointer;margin-left:8px}
+
+/* RESULT META */
+.result-meta{display:flex;align-items:center;gap:.6rem;margin-bottom:.9rem;flex-wrap:wrap}
+.rc{font-size:14px;font-weight:700;color:var(--navy)}
+.rs{font-size:12px;color:var(--gray4)}
+
+/* LENDER CARD */
+.lc{background:var(--white);border-radius:var(--radius);border:1.5px solid var(--gray2);padding:14px 16px;transition:box-shadow .2s,border-color .2s;margin-bottom:10px}
+.lc:hover{box-shadow:var(--shadow);border-color:#C0CFFF}
+.lc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;flex-wrap:wrap;gap:6px}
+.lc-name{font-size:15px;font-weight:700;color:var(--navy)}
+.lc-sub{font-size:11px;color:var(--gray4);margin-top:1px}
+.badges{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.badge{font-size:11px;padding:2px 8px;border-radius:10px;font-weight:600}
+.lc-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:7px;margin-bottom:9px}
+.ls{background:var(--gray);border-radius:7px;padding:6px 9px}
+.ls .sk{font-size:10px;color:var(--gray4);margin-bottom:1px}
+.ls .sv{font-size:12px;font-weight:700;color:var(--dark)}
+.lc-foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px;border-top:1px solid var(--gray2);padding-top:9px}
+.btn-det{padding:6px 12px;background:var(--white);color:var(--blue);border:1.5px solid var(--blue);border-radius:6px;font-size:12px;font-weight:600;cursor:pointer}
+.btn-det:hover{background:var(--blue-light)}
+.btn-app{padding:6px 16px;background:var(--blue);color:#fff;border:none;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer}
+.btn-app:hover{background:#0F4BC4}
+.btn-cmp{padding:6px 10px;background:var(--white);color:#5B3DAE;border:1.5px solid #9B7FDD;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer}
+.btn-cmp.selected{background:#F0EBFF}
+.lc-det{display:none;margin-top:10px;border-top:1px solid var(--gray2);padding-top:10px}
+.lc-det.open{display:block}
+.det-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;font-size:12px}
+@media(max-width:480px){.det-grid{grid-template-columns:1fr}}
+.drow{display:flex;gap:6px}
+.dk{color:var(--gray4);min-width:120px;font-weight:600}
+.dv{color:var(--dark);font-weight:600}
+.warn-box{background:var(--amber-light);border-left:3px solid var(--amber);border-radius:6px;padding:9px 11px;font-size:12px;color:var(--amber);margin-top:7px}
+.warn-box strong{display:block;margin-bottom:3px;color:#7A3A00;font-size:12px}
+.tip-box{background:var(--green-light);border-left:3px solid var(--green);border-radius:6px;padding:9px 11px;font-size:12px;color:var(--green);margin-top:7px}
+.tip-box strong{display:block;margin-bottom:3px;font-size:12px}
+
+/* EMPTY */
+.empty{text-align:center;padding:2.5rem 1rem;background:var(--white);border-radius:var(--radius);border:1.5px dashed var(--gray2)}
+.empty .big{font-size:36px;margin-bottom:.4rem}
+.no-res-tips{background:var(--amber-light);border-radius:var(--radius);padding:.9rem 1.1rem;border-left:4px solid var(--amber);margin-top:.9rem}
+.no-res-tips h4{font-size:13px;font-weight:700;color:#7A3A00;margin-bottom:5px}
+.no-res-tips ul{padding-left:1.1rem;font-size:12px;color:var(--amber);line-height:1.9}
+
+/* EMI CALC */
+.emi-result{background:var(--blue-light);border-radius:var(--radius);padding:1.2rem;margin-top:1rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.emi-box{text-align:center}
+.emi-box .ev{font-size:22px;font-weight:700;color:var(--blue)}
+.emi-box .ek{font-size:11px;color:var(--gray4);margin-top:2px}
+.emi-bar{margin-top:1rem}
+.emi-seg{display:flex;align-items:center;gap:10px;font-size:12px;margin-bottom:5px}
+.emi-seg-bar{height:10px;border-radius:5px}
+.emi-chart{width:100%;height:10px;border-radius:5px;overflow:hidden;display:flex;margin-top:8px}
+
+/* COMPARE TABLE */
+.cmp-table{width:100%;border-collapse:collapse;font-size:13px}
+.cmp-table th{background:var(--navy);color:#fff;padding:10px 12px;text-align:left;font-weight:600;font-size:12px}
+.cmp-table td{padding:9px 12px;border-bottom:1px solid var(--gray2);vertical-align:top}
+.cmp-table tr:hover td{background:var(--gray)}
+.cmp-table .best{color:var(--green);font-weight:700}
+.cmp-table .worst{color:var(--red)}
+
+/* SCORE GUIDE */
+.sg{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:1.25rem}
+.sr{display:grid;grid-template-columns:100px 90px 1fr 80px;align-items:center;padding:9px 14px;border-bottom:1px solid var(--gray2);font-size:12px;gap:8px}
+.sr.head{background:var(--navy);color:#fff;font-weight:700;font-size:11px}
+.sbar{height:7px;border-radius:4px}
+
+/* TIPS GRID */
+.tips-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.tc{background:var(--white);border-radius:var(--radius);border:1.5px solid var(--gray2);padding:14px;display:flex;gap:10px}
+.ti{font-size:24px;flex-shrink:0;line-height:1}
+.tc h4{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:3px}
+.tc p{font-size:12px;color:var(--gray4);line-height:1.5}
+
+/* TIMELINE */
+.timeline{position:relative;padding-left:1.5rem}
+.timeline::before{content:'';position:absolute;left:10px;top:0;bottom:0;width:2px;background:var(--gray2)}
+.tl-item{position:relative;margin-bottom:1.25rem}
+.tl-dot{position:absolute;left:-1.5rem;top:4px;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff}
+.tl-item h4{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:3px}
+.tl-item p{font-size:12px;color:var(--gray4);line-height:1.6}
+
+/* FAQ */
+.faq-list{display:flex;flex-direction:column;gap:7px}
+.fi{background:var(--white);border-radius:var(--radius);border:1.5px solid var(--gray2);overflow:hidden}
+.fq{padding:12px 16px;font-size:13px;font-weight:600;color:var(--navy);cursor:pointer;display:flex;justify-content:space-between;align-items:center;user-select:none}
+.fq:hover{background:var(--gray)}
+.fq .arr{font-size:16px;color:var(--blue);transition:transform .2s}
+.fa{display:none;padding:0 16px 12px;font-size:12px;color:var(--gray4);line-height:1.7}
+.fi.open .fa{display:block}
+.fi.open .arr{transform:rotate(180deg)}
+
+/* GLOSSARY */
+.glos-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.gc{background:var(--white);border-radius:var(--radius);border:1.5px solid var(--gray2);padding:12px 14px}
+.gc h4{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:4px}
+.gc p{font-size:12px;color:var(--gray4);line-height:1.5}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:400;display:flex;align-items:center;justify-content:center;padding:1rem}
+.modal{background:var(--white);border-radius:var(--radius);max-width:660px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 8px 40px rgba(0,0,0,.2)}
+.modal-head{display:flex;justify-content:space-between;align-items:center;padding:1rem 1.25rem;border-bottom:1px solid var(--gray2);position:sticky;top:0;background:var(--white)}
+.modal-head h3{font-size:16px;font-weight:700;color:var(--navy)}
+.modal-close{background:none;border:none;font-size:22px;cursor:pointer;color:var(--gray4);line-height:1}
+.modal-body{padding:1.25rem}
+
+/* WHATSAPP */
+.wa-btn{display:inline-flex;align-items:center;gap:7px;background:#25D366;color:#fff;padding:9px 18px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;border:none;margin-top:.75rem}
+.wa-btn:hover{background:#1EBE5A}
+
+/* LANG */
+.lang-toggle{display:flex;gap:6px;align-items:center;margin-bottom:1rem}
+.lang-btn{padding:5px 14px;border-radius:20px;border:1.5px solid var(--gray2);background:var(--white);font-size:12px;font-weight:600;cursor:pointer;color:var(--gray4)}
+.lang-btn.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+
+/* DISCLAIMER */
+.disc{background:var(--white);border-radius:var(--radius);padding:12px 16px;border-left:4px solid var(--gray3);margin:1rem auto 1.5rem;max-width:960px;padding:1rem 1.5rem;font-size:11px;color:var(--gray4);line-height:1.6}
+footer{background:var(--navy);color:#8BAED4;text-align:center;padding:1.25rem;font-size:12px}
+footer strong{color:#fff}
+
+/* RATING STARS */
+.stars{color:#F39C12;font-size:13px;letter-spacing:1px}
+
+/* PROGRESS */
+.prog-wrap{background:var(--gray2);border-radius:5px;height:8px;margin-top:4px}
+.prog-fill{height:8px;border-radius:5px;transition:width .6s}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">Loan<span>Match</span> India</div>
+  <div class="nav-links">
+    <a onclick="showPage('checker')">Checker</a>
+    <a onclick="showPage('emi')">EMI Calc</a>
+    <a onclick="showPage('compare')">Compare</a>
+    <a onclick="showPage('guide')">Guide</a>
+    <a onclick="showPage('tips')">Tips</a>
+    <a onclick="showPage('faq')">FAQ</a>
+  </div>
+  <button class="nav-cta" onclick="showPage('checker')">Check Now</button>
+</nav>
+
+<div class="hero">
+  <h1>Find Your <span>Personal Loan</span><br/>Based on CIBIL Score</h1>
+  <p>Instantly discover Banks, NBFCs &amp; Fintech lenders that will approve your loan — even with low CIBIL score.</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="num">55+</div><div class="lbl">Lenders</div></div>
+    <div class="hero-stat"><div class="num">300–900</div><div class="lbl">CIBIL range</div></div>
+    <div class="hero-stat"><div class="num">₹500–₹50L</div><div class="lbl">Loan amounts</div></div>
+    <div class="hero-stat"><div class="num">Free</div><div class="lbl">No registration</div></div>
+  </div>
+</div>
+
+<div class="page-tabs">
+  <span class="tab-btn active" onclick="showPage('checker')">🔍 Eligibility Checker</span>
+  <span class="tab-btn" onclick="showPage('emi')">🧮 EMI Calculator</span>
+  <span class="tab-btn" onclick="showPage('compare')">⚖️ Compare Lenders</span>
+  <span class="tab-btn" onclick="showPage('guide')">📊 Score Guide</span>
+  <span class="tab-btn" onclick="showPage('tips')">🚀 Improve Score</span>
+  <span class="tab-btn" onclick="showPage('faq')">❓ FAQ & Glossary</span>
+</div>
+
+<!-- =================== CHECKER PAGE =================== -->
+<div class="page active" id="page-checker">
+
+  <div class="lang-toggle" style="margin-top:1rem">
+    <span style="font-size:12px;color:var(--gray4);font-weight:600">Language:</span>
+    <button class="lang-btn active" onclick="setLang('en',this)">English</button>
+    <button class="lang-btn" onclick="setLang('hi',this)">हिंदी</button>
+  </div>
+
+  <div class="card">
+    <h2 id="lbl-title">🔍 Check Your Loan Eligibility</h2>
+
+    <div style="margin-bottom:1rem">
+      <div class="cibil-row">
+        <label style="font-size:12px;color:var(--gray4);font-weight:700" id="lbl-cibil">YOUR CIBIL SCORE</label>
+        <span class="cibil-val" id="cibilVal">600</span>
+        <span class="cibil-tag" id="cibilTag"></span>
+      </div>
+      <div class="meter-bar"><div class="meter-thumb" id="mThumb"></div></div>
+      <div class="meter-lbls"><span>300</span><span>500</span><span>650</span><span>750</span><span>900</span></div>
+      <input type="range" min="300" max="900" value="600" id="cSlider" style="width:100%;accent-color:var(--blue);margin-top:6px">
+    </div>
+
+    <div class="form-grid">
+      <div class="fg">
+        <label id="lbl-emp">EMPLOYMENT TYPE</label>
+        <select id="employment">
+          <option value="salaried">Salaried (Job)</option>
+          <option value="self-employed">Self-Employed / Business</option>
+          <option value="student">Student</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label id="lbl-income">MONTHLY INCOME (₹)</label>
+        <input type="number" id="income" placeholder="e.g. 25000" min="0" step="1000"/>
+        <small id="lbl-income-note">Used to estimate max eligible loan</small>
+      </div>
+      <div class="fg">
+        <label id="lbl-amt">LOAN AMOUNT NEEDED</label>
+        <select id="loanAmt">
+          <option value="5000">Up to ₹5,000 (Micro/Payday)</option>
+          <option value="10000">Up to ₹10,000</option>
+          <option value="25000">Up to ₹25,000</option>
+          <option value="50000">Up to ₹50,000</option>
+          <option value="100000" selected>Up to ₹1 Lakh</option>
+          <option value="300000">Up to ₹3 Lakh</option>
+          <option value="500000">Up to ₹5 Lakh</option>
+          <option value="1000000">Up to ₹10 Lakh</option>
+          <option value="5000000">Above ₹10 Lakh</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label id="lbl-city">YOUR CITY / STATE</label>
+        <select id="city">
+          <option value="all">All India</option>
+          <option value="metro">Metro City (Delhi/Mumbai/Bangalore/Chennai/Kolkata/Hyderabad)</option>
+          <option value="tier2">Tier 2 City</option>
+          <option value="tier3">Tier 3 / Rural</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label id="lbl-purpose">LOAN PURPOSE</label>
+        <select id="purpose">
+          <option value="">Any Purpose</option>
+          <option value="emergency">Emergency / Medical</option>
+          <option value="salary">Salary Advance</option>
+          <option value="education">Education</option>
+          <option value="wedding">Wedding</option>
+          <option value="travel">Travel</option>
+          <option value="business">Business</option>
+          <option value="home">Home Renovation</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label id="lbl-existing">EXISTING LOANS / EMIs</label>
+        <select id="existing">
+          <option value="none">None</option>
+          <option value="low">1–2 active (manageable)</option>
+          <option value="high">3+ active (high burden)</option>
+          <option value="defaulted">Past default / settled</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn-main" id="lbl-btn" onclick="runCheck()">⚡ Check Eligibility Now</button>
+  </div>
+
+  <div id="resultsSection" style="display:none">
+    <div class="result-meta">
+      <span class="rc" id="resultCount"></span>
+      <span class="rs" id="resultSub"></span>
+    </div>
+
+    <!-- INCOME INSIGHT -->
+    <div id="incomeInsight" style="display:none;margin-bottom:.9rem;background:var(--teal-light);border-left:4px solid var(--teal);border-radius:8px;padding:10px 14px;font-size:13px;color:var(--teal)"></div>
+
+    <div class="filter-row" id="filterRow">
+      <button class="pill active" onclick="setFilter('All',this)">All</button>
+      <button class="pill" onclick="setFilter('Fintech',this)">Fintech/Payday</button>
+      <button class="pill" onclick="setFilter('Fintech NBFC',this)">Fintech NBFC</button>
+      <button class="pill" onclick="setFilter('NBFC',this)">NBFC</button>
+      <button class="pill" onclick="setFilter('Private Bank',this)">Private Bank</button>
+      <button class="pill" onclick="setFilter('Govt Bank',this)">Govt Bank</button>
+      <select class="sort-sel" id="sortSel" onchange="renderResults()">
+        <option value="default">Sort: Best Match</option>
+        <option value="rate_low">Lowest Interest Rate</option>
+        <option value="amount_high">Highest Loan Amount</option>
+        <option value="cibil_low">Lowest CIBIL Required</option>
+        <option value="tenure_long">Longest Tenure</option>
+      </select>
+    </div>
+
+    <div id="lenderGrid"></div>
+
+    <div id="noResult" style="display:none">
+      <div class="empty">
+        <div class="big">😟</div>
+        <h3>No lenders found</h3>
+        <p style="font-size:13px;color:var(--gray4)">Try adjusting filters, lowering loan amount, or check tips below.</p>
+      </div>
+      <div class="no-res-tips">
+        <h4>💡 What you can do right now:</h4>
+        <ul>
+          <li>Apply with a co-applicant with higher CIBIL score</li>
+          <li>Offer gold / property as collateral for a secured loan</li>
+          <li>Start with a small payday loan to build credit history</li>
+          <li>Check microfinance institutions (MFIs) in your area</li>
+          <li>Try a secured credit card against FD to rebuild score</li>
+          <li>Contact your local cooperative society</li>
+        </ul>
+      </div>
+    </div>
+
+    <button class="wa-btn" onclick="shareWhatsApp()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      Share Results on WhatsApp
+    </button>
+  </div>
+</div>
+
+<!-- =================== EMI CALCULATOR =================== -->
+<div class="page" id="page-emi">
+  <div class="sec-title">🧮 EMI Calculator</div>
+  <div class="card">
+    <h2>Calculate Your Monthly EMI</h2>
+    <div class="form-grid">
+      <div class="fg">
+        <label>LOAN AMOUNT (₹)</label>
+        <input type="number" id="emiAmt" value="100000" min="1000" step="1000" oninput="calcEMI()"/>
+      </div>
+      <div class="fg">
+        <label>INTEREST RATE (% per year)</label>
+        <input type="number" id="emiRate" value="18" min="1" max="60" step="0.5" oninput="calcEMI()"/>
+      </div>
+      <div class="fg">
+        <label>TENURE (MONTHS)</label>
+        <input type="range" id="emiTenure" min="1" max="84" value="24" oninput="calcEMI();document.getElementById('tenureVal').textContent=this.value+' months'"/>
+        <small id="tenureVal">24 months</small>
+      </div>
+      <div class="fg">
+        <label>PROCESSING FEE (%)</label>
+        <input type="number" id="procFee" value="2" min="0" max="10" step="0.5" oninput="calcEMI()"/>
+      </div>
+    </div>
+    <div class="emi-result" id="emiResult"></div>
+    <div style="margin-top:1rem" id="emiBreakdown"></div>
+    <div style="margin-top:1rem" id="emiScheduleWrap"></div>
+  </div>
+</div>
+
+<!-- =================== COMPARE PAGE =================== -->
+<div class="page" id="page-compare">
+  <div class="sec-title">⚖️ Compare Lenders Side by Side</div>
+  <div class="card" style="margin-bottom:1rem">
+    <p style="font-size:13px;color:var(--gray4);margin-bottom:1rem">Select lenders from the eligibility checker results using the <strong>"Compare"</strong> button, or pick manually below.</p>
+    <div class="form-grid">
+      <div class="fg">
+        <label>LENDER 1</label>
+        <select id="cmp1" onchange="renderCompare()"><option value="">-- Select --</option></select>
+      </div>
+      <div class="fg">
+        <label>LENDER 2</label>
+        <select id="cmp2" onchange="renderCompare()"><option value="">-- Select --</option></select>
+      </div>
+      <div class="fg">
+        <label>LENDER 3 (optional)</label>
+        <select id="cmp3" onchange="renderCompare()"><option value="">-- Select --</option></select>
+      </div>
+    </div>
+  </div>
+  <div id="compareOut"></div>
+</div>
+
+<!-- =================== SCORE GUIDE =================== -->
+<div class="page" id="page-guide">
+  <div class="sec-title">📊 CIBIL Score Guide</div>
+  <div class="sg">
+    <div class="sr head"><div>Range</div><div>Rating</div><div>What it means</div><div>Options</div></div>
+    <div class="sr"><div style="font-weight:700;color:#C0392B">300–499</div><div><span class="badge" style="background:#FDEDEC;color:#C0392B">Very Poor</span></div><div style="font-size:11px;color:var(--gray4)">Defaults/no history. Very limited, high interest. Only micro fintech.</div><div><div class="prog-wrap"><div class="prog-fill" style="width:12%;background:#C0392B"></div></div></div></div>
+    <div class="sr"><div style="font-weight:700;color:#E67E22">500–599</div><div><span class="badge" style="background:#FEF3E2;color:#B85A00">Poor</span></div><div style="font-size:11px;color:var(--gray4)">Missed payments/high utilisation. Mostly fintech payday apps only.</div><div><div class="prog-wrap"><div class="prog-fill" style="width:28%;background:#E67E22"></div></div></div></div>
+    <div class="sr"><div style="font-weight:700;color:#F39C12">600–649</div><div><span class="badge" style="background:#FFFDE7;color:#8B6914">Below Avg</span></div><div style="font-size:11px;color:var(--gray4)">Some blemishes. NBFCs & fintech accessible. Higher rates.</div><div><div class="prog-wrap"><div class="prog-fill" style="width:45%;background:#F39C12"></div></div></div></div>
+    <div class="sr"><div style="font-weight:700;color:#27AE60">650–699</div><div><span class="badge" style="background:#E6F4EF;color:#0F7A4B">Fair</span></div><div style="font-size:11px;color:var(--gray4)">Decent credit. Most NBFCs open. Some private banks accessible.</div><div><div class="prog-wrap"><div class="prog-fill" style="width:62%;background:#27AE60"></div></div></div></div>
+    <div class="sr"><div style="font-weight:700;color:#2980B9">700–749</div><div><span class="badge" style="background:#E8F0FE;color:#1A5CDB">Good</span></div><div style="font-size:11px;color:var(--gray4)">Good profile. Private banks accessible. Better interest rates.</div><div><div class="prog-wrap"><div class="prog-fill" style="width:78%;background:#2980B9"></div></div></div></div>
+    <div class="sr" style="border:none"><div style="font-weight:700;color:#5B3DAE">750–900</div><div><span class="badge" style="background:#F0EBFF;color:#5B3DAE">Excellent</span></div><div style="font-size:11px;color:var(--gray4)">All banks open. Pre-approved offers. Best rates available.</div><div><div class="prog-wrap"><div class="prog-fill" style="width:100%;background:#5B3DAE"></div></div></div></div>
+  </div>
+
+  <div class="sec-title" style="margin-top:1.5rem">📅 How Long to Improve Score?</div>
+  <div class="card">
+    <div class="timeline">
+      <div class="tl-item"><div class="tl-dot" style="background:#E67E22">1</div><h4>Month 1–2: Stop the bleeding</h4><p>Pay all pending EMIs, clear overdue credit card bills, reduce credit utilisation below 50%. Score may drop initially if you check frequently.</p></div>
+      <div class="tl-item"><div class="tl-dot" style="background:#F39C12">2</div><h4>Month 3–4: Stabilise</h4><p>Set auto-pay for all EMIs. Don't apply for new loans. Keep utilisation below 30%. Small positive movement begins.</p></div>
+      <div class="tl-item"><div class="tl-dot" style="background:#27AE60">3</div><h4>Month 5–6: Visible improvement</h4><p>Consistent payments start reflecting. Score typically jumps 30–60 points. Fintech NBFCs become accessible.</p></div>
+      <div class="tl-item"><div class="tl-dot" style="background:#2980B9">4</div><h4>Month 9–12: Good territory</h4><p>If discipline is maintained, crossing 700 is realistic. NBFCs and some private banks open up with better rates.</p></div>
+      <div class="tl-item" style="margin-bottom:0"><div class="tl-dot" style="background:#5B3DAE">5</div><h4>Month 18–24: Excellent score</h4><p>Crossing 750 unlocks all major banks — SBI, HDFC, ICICI — with lowest interest rates. Pre-approved offers start appearing.</p></div>
+    </div>
+  </div>
+
+  <div class="sec-title" style="margin-top:1.5rem">📌 Factors That Affect Your CIBIL Score</div>
+  <div class="card">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:3px"><span>Payment History</span><span style="color:var(--red)">35%</span></div><div class="prog-wrap"><div class="prog-fill" style="width:35%;background:#1A5CDB"></div></div><p style="font-size:11px;color:var(--gray4);margin-top:2px">On-time EMI and credit card payments are the biggest factor.</p></div>
+      <div><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:3px"><span>Credit Utilisation</span><span style="color:var(--amber)">30%</span></div><div class="prog-wrap"><div class="prog-fill" style="width:30%;background:#E67E22"></div></div><p style="font-size:11px;color:var(--gray4);margin-top:2px">Keep usage below 30% of total credit card limit.</p></div>
+      <div><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:3px"><span>Credit Age</span><span style="color:var(--green)">15%</span></div><div class="prog-wrap"><div class="prog-fill" style="width:15%;background:#27AE60"></div></div><p style="font-size:11px;color:var(--gray4);margin-top:2px">Older accounts with good history improve your average credit age.</p></div>
+      <div><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:3px"><span>Credit Mix</span><span style="color:var(--purple)">10%</span></div><div class="prog-wrap"><div class="prog-fill" style="width:10%;background:#5B3DAE"></div></div><p style="font-size:11px;color:var(--gray4);margin-top:2px">Mix of secured (home/car) and unsecured (personal/credit card) loans.</p></div>
+      <div><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:3px"><span>New Inquiries</span><span style="color:var(--teal)">10%</span></div><div class="prog-wrap"><div class="prog-fill" style="width:10%;background:#0B6E72"></div></div><p style="font-size:11px;color:var(--gray4);margin-top:2px">Too many loan applications = hard inquiries = score drops. Space them out.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- =================== TIPS PAGE =================== -->
+<div class="page" id="page-tips">
+  <div class="sec-title">🚀 How to Improve Your CIBIL Score</div>
+  <div class="tips-grid">
+    <div class="tc"><div class="ti">✅</div><div><h4>Pay EMIs on time</h4><p>Even one missed payment drops score significantly. Set auto-pay reminders for every EMI and credit card bill.</p></div></div>
+    <div class="tc"><div class="ti">💳</div><div><h4>Keep credit utilisation below 30%</h4><p>Don't use more than 30% of your credit card limit. High utilisation hurts score fast. Pay full bill monthly.</p></div></div>
+    <div class="tc"><div class="ti">📄</div><div><h4>Avoid too many loan applications</h4><p>Each application triggers a hard inquiry. Space applications at least 6 months apart. Use aggregators to apply once.</p></div></div>
+    <div class="tc"><div class="ti">⏱️</div><div><h4>Keep old credit accounts open</h4><p>Older accounts improve credit age average. Don't close old credit cards even if you don't use them much.</p></div></div>
+    <div class="tc"><div class="ti">📋</div><div><h4>Dispute errors in CIBIL report</h4><p>Wrong entries can drag score by 50–100 points. Check free report at CIBIL.com and raise dispute for any errors.</p></div></div>
+    <div class="tc"><div class="ti">💰</div><div><h4>Get a secured credit card</h4><p>Against a fixed deposit (min ₹10,000), get a secured credit card. Use it and pay fully. Builds score in 6–12 months.</p></div></div>
+    <div class="tc"><div class="ti">👥</div><div><h4>Become authorised user</h4><p>Get added to a family member's credit card with excellent history. Their positive history boosts your score.</p></div></div>
+    <div class="tc"><div class="ti">🔍</div><div><h4>Monitor score monthly</h4><p>Use CIBIL, Experian, Paisabazaar, or BankBazaar for free monthly score. Monitoring doesn't reduce your score.</p></div></div>
+    <div class="tc"><div class="ti">🏦</div><div><h4>Close inactive accounts carefully</h4><p>Close only recent accounts you don't need. Closing old accounts hurts credit age. Keep your oldest card active.</p></div></div>
+    <div class="tc"><div class="ti">📊</div><div><h4>Maintain good credit mix</h4><p>Having both secured (home/car/gold loan) and unsecured (personal/credit card) loans improves your score profile.</p></div></div>
+    <div class="tc"><div class="ti">⚡</div><div><h4>Settle vs write-off: big difference</h4><p>"Settled" hurts less than "written-off." If you have defaults, negotiate to repay fully and get a "closed" status.</p></div></div>
+    <div class="tc"><div class="ti">📱</div><div><h4>Start small to build credit</h4><p>No credit history? Take a ₹5,000 fintech loan, repay it fully and on time. Start small to build a clean track record.</p></div></div>
+  </div>
+
+  <div class="sec-title" style="margin-top:1.5rem">🆓 Free Tools to Check Your CIBIL Score</div>
+  <div class="tips-grid">
+    <div class="tc"><div class="ti">🏛️</div><div><h4>CIBIL.com (Official)</h4><p>One free full report per year. Most accurate. Direct from TransUnion CIBIL. Visit cibil.com.</p></div></div>
+    <div class="tc"><div class="ti">💹</div><div><h4>Paisabazaar</h4><p>Free monthly score + full report. Shows which factors are hurting your score. Best dashboard.</p></div></div>
+    <div class="tc"><div class="ti">🏪</div><div><h4>BankBazaar</h4><p>Free monthly Experian score. Clean UI. Also shows pre-approved loan offers based on score.</p></div></div>
+    <div class="tc"><div class="ti">📲</div><div><h4>Google Pay / PhonePe</h4><p>Free CIBIL score check within the app. Quick and easy for most smartphone users.</p></div></div>
+  </div>
+</div>
+
+<!-- =================== FAQ + GLOSSARY =================== -->
+<div class="page" id="page-faq">
+  <div class="sec-title">❓ Frequently Asked Questions</div>
+  <div class="faq-list">
+    <div class="fi"><div class="fq" onclick="this.parentElement.classList.toggle('open')">Can I get a loan with CIBIL below 500? <span class="arr">⌄</span></div><div class="fa">Yes. Fintech apps like mPokket, Pocketly, RapidRupee, CASHe, Fibe, SmartCoin do not require CIBIL score at all. They evaluate via salary slips, bank statements, and alternate data. Loan amounts are typically ₹500–₹50,000 at higher interest. Repaying these builds credit history.</div></div>
+    <div class="fi"><div class="fq" onclick="this.parentElement.classList.toggle('open')">What is a payday loan and should I use it? <span class="arr">⌄</span></div><div class="fa">A payday loan is a short-term loan (7–90 days) to bridge a cash gap until your next salary. Apps like mPokket, Pocketly, CASHe offer these. Interest is very high (2–5% per month = 24–60% annually). Use ONLY for genuine emergencies. Do not use repeatedly — it creates a debt trap.</div></div>
+    <div class="fi"><div class="fq" onclick="this.parentElement.classList.toggle('open')">What is the difference between Bank, NBFC, and Fintech? <span class="arr">⌄</span></div><div class="fa">Banks (SBI, HDFC) are regulated by RBI, offer lowest rates but require CIBIL 750+. NBFCs (Bajaj, Tata Capital) are RBI-registered non-bank lenders, moderate rates, accept CIBIL 600+. Fintech apps (KreditBee, CASHe) are digital-first, partnered with NBFCs — fastest approval, no branch visit, higher rates, accept any CIBIL or none.</div></div>
+    <div class="fi"><div class="fq" onclick="this.parentElement.classList.toggle('open')">Will using this tool affect my CIBIL score? <span class="arr">⌄</span></div><div class="fa">Absolutely not. This is only an eligibility check tool — it does not contact any lender or credit bureau. Your score is only affected when you actually apply with a lender and they do a "hard inquiry." You can use this tool as many times as you like, completely free and without risk.</div></div>
+    <div class="fi"><div class="fq" onclick="this.parentElement.classList.toggle('open')">How fast can I get a loan disbursed? <span class="arr">⌄</span></div><div class="fa">Fintech apps (mPokket, KreditBee, CASHe) can disburse in 5–30 minutes. Fintech NBFCs like Bajaj Finserv often disburse in 24 hours for pre-approved customers. NBFCs typically take 1–3 working days. PSU banks (SBI, PNB) take 2–5 working days even for salaried applicants.</div></div>
+    <div class="fi"><div class="fq" onclick="this.parentElement.classList.toggle('open')">Can a self-employed person get a loan with low CIBIL? <span class="arr">⌄</span></div><div class="fa">Yes, but options are limited. KreditBee, PaySense, StashFin, Rufilo, Muthoot Finance, IIFL, Shriram Finance, Cholamandalam accept self-employed borrowers with moderate CIBIL. You'll need GST returns, business bank statements, or income proof. Government banks generally require CIBIL 750+ for self-employed.</div></div>
+    <div class="fi"><div class="fq" onclick="this.parentElement.classList.toggle('open')">How much loan can I get based on my salary? <span class="arr">⌄</span></div><div class="fa">Standard rule: total EMI obligations should not exceed 40–50% of monthly income. Most lenders offer 10–22x monthly salary as max personal loan. Example: ₹30,000/month salary = eligible for ₹3–6 lakh at good CIBIL. Use the EMI calculator to find out what you can comfortably afford.</div></div>
+    <div class="fi"><div class="fq" onclick="this.parentElement.classList.toggle('open')">What happens if I miss an EMI? <span class="arr">⌄</span></div><div class="fa">Missing one EMI causes a 30–90 day "late payment" mark on your CIBIL report, dropping score by 50–100 points. Missing 3+ EMIs may result in NPA (Non-Performing Asset) classification, which can drop score by 150–200 points. Contact the lender immediately if you foresee difficulty — they may offer restructuring or a moratorium.</div></div>
+    <div class="fi"><div class="fq" onclick="this.parentElement.classList.toggle('open')">Is it safe to apply through loan apps? <span class="arr">⌄</span></div><div class="fa">Only use RBI-registered or RBI-partnered apps. Warning signs of fake/illegal apps: no physical address, no NBFC partner named, asks for contacts/photo access aggressively, no grievance officer listed. Safe apps: KreditBee, CASHe, Fibe, MoneyTap, Bajaj, Tata Capital, all listed banks. Never share OTP or net banking password.</div></div>
+    <div class="fi"><div class="fq" onclick="this.parentElement.classList.toggle('open')">What documents are typically needed? <span class="arr">⌄</span></div><div class="fa">Fintech apps: Aadhaar, PAN, selfie, bank statement 3–6 months. NBFCs: above + salary slips 3 months, employment letter. Banks: all the above + Form 16 / ITR 2 years, address proof, sometimes rent agreement. Self-employed: ITR 2 years, GST returns, business proof, 12 months bank statement.</div></div>
+  </div>
+
+  <div class="sec-title" style="margin-top:1.75rem">📖 Loan Glossary (Terms You Must Know)</div>
+  <div class="glos-grid">
+    <div class="gc"><h4>CIBIL Score</h4><p>A 3-digit number (300–900) by TransUnion CIBIL representing your creditworthiness. Higher = better loan offers.</p></div>
+    <div class="gc"><h4>EMI</h4><p>Equated Monthly Instalment — fixed amount paid every month towards repaying your loan (principal + interest).</p></div>
+    <div class="gc"><h4>Processing Fee</h4><p>One-time fee charged by lender when your loan is approved. Typically 1–3% of loan amount.</p></div>
+    <div class="gc"><h4>Foreclosure</h4><p>Paying off your entire loan before the tenure ends. Some lenders charge a prepayment penalty (1–5%).</p></div>
+    <div class="gc"><h4>NPA (Non-Performing Asset)</h4><p>When a loan account is overdue by 90+ days. Severely damages CIBIL score. Very hard to get loans after this.</p></div>
+    <div class="gc"><h4>Hard Inquiry</h4><p>When a lender checks your CIBIL before approving a loan. Too many hard inquiries reduce your score by 5–10 points each.</p></div>
+    <div class="gc"><h4>Soft Inquiry</h4><p>When you check your own CIBIL or a lender checks for pre-approval marketing. Does NOT affect your score.</p></div>
+    <div class="gc"><h4>Moratorium</h4><p>A temporary pause on EMI payments allowed by the lender during financial difficulty. Interest may still accrue.</p></div>
+    <div class="gc"><h4>Debt-to-Income Ratio</h4><p>Total monthly EMIs ÷ Monthly income. Lenders prefer this below 40–50%. Higher ratio = higher rejection risk.</p></div>
+    <div class="gc"><h4>Credit Utilisation Ratio</h4><p>Amount used ÷ Total credit limit. Keep below 30% to maintain a healthy CIBIL score.</p></div>
+    <div class="gc"><h4>Secured Loan</h4><p>Loan backed by collateral (gold, property, FD). Lower rates, easier approval even at low CIBIL.</p></div>
+    <div class="gc"><h4>NBFC</h4><p>Non-Banking Financial Company — RBI-regulated lender that cannot accept deposits but can give loans.</p></div>
+  </div>
+</div>
+
+<div class="disc">
+  <strong>Disclaimer:</strong> Interest rates, eligibility criteria, and lender details are indicative based on publicly available data as of May 2026. Actual approval depends on individual lender policies, income, documentation, and credit profile. This tool does not make loan applications on your behalf. Always verify with the lender before applying. LoanMatch India is not a lender, broker, or financial advisor.
+</div>
+<footer>
+  <strong>LoanMatch India</strong> &nbsp;|&nbsp; Free CIBIL-Based Loan Eligibility Tool &nbsp;|&nbsp; Updated May 2026<br/>
+  <span style="font-size:11px;margin-top:3px;display:block">Not affiliated with CIBIL, TransUnion, or any lender. For informational purposes only.</span>
+</footer>
+
+<!-- COMPARE FLOATING BAR -->
+<div class="compare-bar" id="compareBar">
+  <span class="compare-names" id="compareNames"></span>
+  <button class="btn-compare-go" onclick="goCompare()">⚖️ Compare Now</button>
+  <button class="btn-compare-clear" onclick="clearCompare()">✕ Clear</button>
+</div>
+
+<script>
+/* ========== DATA ========== */
+const LENDERS=[
+  {name:"mPokket",cat:"Fintech",type:"Payday/Micro",minC:0,maxC:550,minA:500,maxA:30000,rate:"2–4% /month",tenure:"7–90 days",emp:["salaried","student"],tag:"No CIBIL needed",rn:36,docs:"Aadhaar, PAN, Student/Salary ID",reject:"No income or irregular cash flow",tip:"Use only for small emergencies. Repaying builds credit history.",url:"https://mpokket.in",rating:4.1,city:["all","metro","tier2","tier3"]},
+  {name:"Pocketly",cat:"Fintech",type:"Payday/Micro",minC:0,maxC:550,minA:1000,maxA:25000,rate:"3–5% /month",tenure:"7–60 days",emp:["salaried","student"],tag:"No CIBIL needed",rn:42,docs:"Aadhaar, PAN, College/Salary proof",reject:"Unstable income or very poor repayment",tip:"Best for college students. Small amounts, fast approval.",url:"https://pocketly.in",rating:3.9,city:["all","metro","tier2"]},
+  {name:"RapidRupee",cat:"Fintech",type:"Payday/Micro",minC:0,maxC:550,minA:1000,maxA:50000,rate:"2–4% /month",tenure:"30–90 days",emp:["salaried","self-employed"],tag:"No CIBIL needed",rn:36,docs:"Aadhaar, PAN, Bank statement",reject:"No bank account or irregular income",tip:"Disburses in 30 minutes. Good for urgent needs.",url:"https://rapidrupee.in",rating:3.8,city:["all","metro","tier2","tier3"]},
+  {name:"SmartCoin",cat:"Fintech",type:"Payday/Micro",minC:0,maxC:580,minA:1000,maxA:100000,rate:"2–3% /month",tenure:"30–120 days",emp:["salaried"],tag:"Low CIBIL ok",rn:30,docs:"Aadhaar, PAN, Salary slip",reject:"No salary or irregular bank credits",tip:"Good for repeated small loans to build CIBIL.",url:"https://smartcoin.co.in",rating:4.0,city:["all","metro","tier2"]},
+  {name:"Rufilo",cat:"Fintech",type:"Payday/Micro",minC:0,maxC:580,minA:5000,maxA:100000,rate:"2–4% /month",tenure:"30–90 days",emp:["salaried","self-employed"],tag:"Low CIBIL ok",rn:36,docs:"Aadhaar, PAN, Bank statement 3 months",reject:"Multiple active loans or no income",tip:"Works for self-employed. Decent limit for low CIBIL.",url:"https://rufilo.com",rating:3.7,city:["all","metro","tier2","tier3"]},
+  {name:"CASHe",cat:"Fintech",type:"Short Term",minC:0,maxC:600,minA:7000,maxA:400000,rate:"1.75–2.5% /month",tenure:"90–540 days",emp:["salaried"],tag:"Low CIBIL ok",rn:27,docs:"Aadhaar, PAN, Salary slip, Bank statement",reject:"Self-employed or income below ₹15,000/month",tip:"Better rates among fintech. Repay on time to build credit.",url:"https://cashe.co.in",rating:4.2,city:["all","metro","tier2"]},
+  {name:"Fibe (EarlySalary)",cat:"Fintech",type:"Short Term",minC:0,maxC:620,minA:8000,maxA:500000,rate:"18–30% p.a.",tenure:"3–24 months",emp:["salaried","student"],tag:"Low CIBIL ok",rn:24,docs:"Aadhaar, PAN, Salary slip, Bank statement",reject:"Very low salary or job instability",tip:"Trusted for early-career professionals. Fully digital.",url:"https://fibe.in",rating:4.3,city:["all","metro","tier2"]},
+  {name:"Olyv (Instaloan)",cat:"Fintech",type:"Short Term",minC:0,maxC:600,minA:1000,maxA:100000,rate:"18–36% p.a.",tenure:"30–180 days",emp:["salaried","self-employed"],tag:"Instant disbursal",rn:27,docs:"Aadhaar, PAN, Bank statement",reject:"No consistent income",tip:"Funds in minutes. Good for both salaried and self-employed.",url:"https://olyv.co.in",rating:3.9,city:["all","metro","tier2","tier3"]},
+  {name:"Kredit Pe",cat:"Fintech",type:"Payday/Micro",minC:0,maxC:580,minA:1000,maxA:100000,rate:"2–5% /month",tenure:"30–180 days",emp:["salaried","self-employed"],tag:"",rn:42,docs:"Aadhaar, PAN, Bank statement",reject:"Poor repayment history on other fintech apps",tip:"Useful for self-employed small business owners.",url:"https://kreditpe.in",rating:3.6,city:["all","metro","tier2","tier3"]},
+  {name:"KreditBee",cat:"Fintech NBFC",type:"Personal Loan",minC:0,maxC:650,minA:1000,maxA:400000,rate:"17–29.95% p.a.",tenure:"3–24 months",emp:["salaried","self-employed"],tag:"Very flexible",rn:23,docs:"Aadhaar, PAN, Salary/income proof",reject:"Negative bank balance or NTC (no credit)",tip:"Most flexible lender. Good first loan option.",url:"https://kreditbee.in",rating:4.4,city:["all","metro","tier2","tier3"]},
+  {name:"PaySense",cat:"Fintech NBFC",type:"Personal Loan",minC:0,maxC:650,minA:5000,maxA:500000,rate:"16–36% p.a.",tenure:"3–60 months",emp:["salaried","self-employed"],tag:"Very flexible",rn:22,docs:"Aadhaar, PAN, Salary slip, 3 months bank statement",reject:"Income below ₹12,000/month",tip:"Flexible tenures. Good for building credit via regular repayment.",url:"https://gopaysense.com",rating:4.1,city:["all","metro","tier2"]},
+  {name:"LazyPay",cat:"Fintech NBFC",type:"Personal Loan",minC:300,maxC:660,minA:10000,maxA:500000,rate:"18–32% p.a.",tenure:"3–24 months",emp:["salaried","self-employed"],tag:"Low CIBIL ok",rn:25,docs:"Aadhaar, PAN, Bank statement",reject:"History of BNPL defaults",tip:"Best for those already using LazyPay BNPL service.",url:"https://lazypay.in",rating:4.0,city:["all","metro","tier2"]},
+  {name:"Nira Finance",cat:"Fintech NBFC",type:"Personal Loan",minC:300,maxC:660,minA:5000,maxA:100000,rate:"24–36% p.a.",tenure:"3–12 months",emp:["salaried"],tag:"Low CIBIL ok",rn:30,docs:"Aadhaar, PAN, Salary slip",reject:"Self-employed or income below ₹15,000",tip:"Operates via Muthoot, IIFL & HDB. Reputable partners.",url:"https://nirafinance.com",rating:4.1,city:["all","metro","tier2"]},
+  {name:"MoneyTap",cat:"Fintech NBFC",type:"Credit Line",minC:350,maxC:680,minA:3000,maxA:500000,rate:"13–24% p.a.",tenure:"2–36 months",emp:["salaried"],tag:"Credit line",rn:18,docs:"Aadhaar, PAN, Salary slip, bank statement",reject:"Income below ₹20,000 or job instability",tip:"Credit line: borrow only what you need, pay interest on used amount only.",url:"https://moneytap.com",rating:4.2,city:["all","metro","tier2"]},
+  {name:"FlexSalary",cat:"Fintech NBFC",type:"Salary Advance",minC:300,maxC:680,minA:4000,maxA:200000,rate:"18–54% p.a.",tenure:"1–36 months",emp:["salaried"],tag:"Salary advance",rn:30,docs:"Aadhaar, PAN, Salary slip, bank statement",reject:"Job tenure less than 3 months",tip:"No penalty for early repayment. Good for salaried cash flow gaps.",url:"https://flexsalary.com",rating:3.8,city:["all","metro","tier2"]},
+  {name:"Jupiter Money",cat:"Fintech NBFC",type:"Personal Loan",minC:300,maxC:700,minA:10000,maxA:500000,rate:"12–18% p.a.",tenure:"3–36 months",emp:["salaried"],tag:"No CIBIL required",rn:15,docs:"Aadhaar, PAN, Bank statement",reject:"Self-employed or irregular income",tip:"One of better-priced fintech lenders. Fully digital.",url:"https://jupiter.money",rating:4.3,city:["all","metro"]},
+  {name:"StashFin",cat:"Fintech NBFC",type:"Personal Loan",minC:300,maxC:700,minA:1000,maxA:500000,rate:"11.99–59.99% p.a.",tenure:"3–36 months",emp:["salaried","self-employed"],tag:"Flexible",rn:28,docs:"Aadhaar, PAN, Income proof, bank statement",reject:"Very high existing debt",tip:"Check your offer in-app before accepting — rate varies widely.",url:"https://stashfin.com",rating:3.9,city:["all","metro","tier2"]},
+  {name:"Slice",cat:"Fintech NBFC",type:"Credit Line",minC:300,maxC:700,minA:2000,maxA:250000,rate:"12–36% p.a.",tenure:"1–12 months",emp:["salaried","student"],tag:"Credit line",rn:24,docs:"Aadhaar, PAN, Student/salary proof",reject:"History of BNPL defaults",tip:"Good entry-level credit. Use responsibly to improve score.",url:"https://sliceit.com",rating:4.0,city:["all","metro","tier2"]},
+  {name:"NoBroker InstaCash",cat:"Fintech NBFC",type:"Personal Loan",minC:400,maxC:700,minA:10000,maxA:500000,rate:"14–24% p.a.",tenure:"6–36 months",emp:["salaried"],tag:"",rn:19,docs:"Aadhaar, PAN, Salary slip, bank statement",reject:"CIBIL below 400 or income below ₹20,000",tip:"Backed by NoBroker. Fully digital process.",url:"https://nobroker.in",rating:4.1,city:["all","metro"]},
+  {name:"Kissht",cat:"Fintech NBFC",type:"Personal Loan",minC:300,maxC:680,minA:10000,maxA:500000,rate:"14–28% p.a.",tenure:"3–24 months",emp:["salaried","self-employed"],tag:"5-min disbursal",rn:21,docs:"Aadhaar, PAN, Bank statement",reject:"Income below ₹15,000",tip:"Very fast disbursal. Good for first-time borrowers.",url:"https://kissht.com",rating:4.1,city:["all","metro","tier2"]},
+  {name:"Ring (DMI Finance)",cat:"Fintech NBFC",type:"Credit Line",minC:300,maxC:680,minA:5000,maxA:500000,rate:"15–40% p.a.",tenure:"1–24 months",emp:["salaried"],tag:"Credit line",rn:27,docs:"Aadhaar, PAN, Salary proof",reject:"Multiple defaults or high credit utilisation",tip:"DMI Finance is well-regulated. Offers BNPL + personal loan.",url:"https://myring.in",rating:3.8,city:["all","metro","tier2"]},
+  {name:"IIFL Finance",cat:"NBFC",type:"Personal Loan",minC:600,maxC:720,minA:50000,maxA:3000000,rate:"12.75–29% p.a.",tenure:"6–60 months",emp:["salaried","self-employed"],tag:"",rn:18,docs:"Aadhaar, PAN, Salary slips, ITR/GST, 6M bank statement",reject:"CIBIL below 600 or recent defaults",tip:"Branches pan-India. Good for larger amounts with moderate CIBIL.",url:"https://iifl.com",rating:4.1,city:["all","metro","tier2","tier3"]},
+  {name:"Muthoot Finance",cat:"NBFC",type:"Personal Loan",minC:600,maxC:720,minA:50000,maxA:1500000,rate:"14–22% p.a.",tenure:"12–60 months",emp:["salaried","self-employed"],tag:"",rn:18,docs:"Aadhaar, PAN, Income proof",reject:"No income proof or CIBIL below 580",tip:"Most trusted NBFC. Also offers gold loan as alternative.",url:"https://muthootfinance.com",rating:4.3,city:["all","metro","tier2","tier3"]},
+  {name:"Manappuram Finance",cat:"NBFC",type:"Personal Loan",minC:580,maxC:720,minA:10000,maxA:1000000,rate:"13–26% p.a.",tenure:"6–36 months",emp:["salaried","self-employed"],tag:"",rn:19,docs:"Aadhaar, PAN, Income proof",reject:"CIBIL below 550 or poor repayment record",tip:"Strong in South India. Offers gold loan if unsecured rejected.",url:"https://manappuram.com",rating:4.1,city:["all","metro","tier2","tier3"]},
+  {name:"HDB Financial Services",cat:"NBFC",type:"Personal Loan",minC:600,maxC:730,minA:75000,maxA:2000000,rate:"12–28% p.a.",tenure:"12–60 months",emp:["salaried","self-employed"],tag:"",rn:18,docs:"Aadhaar, PAN, Salary slip, 6M bank statement",reject:"Income below ₹20,000 or CIBIL below 580",tip:"HDFC Group NBFC. Strong trust factor. Better rates than most NBFCs.",url:"https://hdbfs.com",rating:4.2,city:["all","metro","tier2"]},
+  {name:"Aditya Birla Finance",cat:"NBFC",type:"Personal Loan",minC:650,maxC:750,minA:100000,maxA:5000000,rate:"14–26% p.a.",tenure:"12–60 months",emp:["salaried","self-employed"],tag:"",rn:20,docs:"Aadhaar, PAN, Salary slip, ITR, bank statement",reject:"CIBIL below 640 or irregular income",tip:"Premium NBFC. Good for larger amounts. Quick digital process.",url:"https://adityabirlacapital.com",rating:4.0,city:["all","metro","tier2"]},
+  {name:"L&T Finance",cat:"NBFC",type:"Personal Loan",minC:620,maxC:740,minA:50000,maxA:2500000,rate:"12–24% p.a.",tenure:"12–60 months",emp:["salaried","self-employed"],tag:"",rn:18,docs:"Aadhaar, PAN, Salary slip, bank statement",reject:"No income stability or CIBIL below 600",tip:"L&T Group backed. Competitive rates for moderate CIBIL.",url:"https://ltfs.com",rating:4.0,city:["all","metro","tier2"]},
+  {name:"Shriram Finance",cat:"NBFC",type:"Personal Loan",minC:600,maxC:730,minA:50000,maxA:1500000,rate:"14–22% p.a.",tenure:"12–48 months",emp:["salaried","self-employed"],tag:"",rn:18,docs:"Aadhaar, PAN, Income proof, bank statement",reject:"No fixed income or loan write-offs",tip:"Strong in Tier 2/3 cities. Good for self-employed borrowers.",url:"https://shriramfinance.in",rating:4.1,city:["all","metro","tier2","tier3"]},
+  {name:"Cholamandalam Finance",cat:"NBFC",type:"Personal Loan",minC:630,maxC:740,minA:100000,maxA:3500000,rate:"12–22% p.a.",tenure:"12–60 months",emp:["salaried","self-employed"],tag:"",rn:17,docs:"Aadhaar, PAN, Salary/ITR, bank statement",reject:"CIBIL below 620 or no ITR",tip:"Murugappa Group NBFC. Reliable for medium/large loans.",url:"https://cholamandalam.com",rating:4.1,city:["all","metro","tier2"]},
+  {name:"Poonawalla Fincorp",cat:"NBFC",type:"Personal Loan",minC:650,maxC:750,minA:100000,maxA:3000000,rate:"9.99–20% p.a.",tenure:"12–60 months",emp:["salaried","self-employed"],tag:"Low rate NBFC",rn:15,docs:"Aadhaar, PAN, Salary slip, bank statement",reject:"CIBIL below 640",tip:"Lowest rate NBFC in India. Backed by Cyrus Poonawalla Group.",url:"https://poonawallafincorp.com",rating:4.3,city:["all","metro","tier2"]},
+  {name:"Kogta Financial",cat:"NBFC",type:"Personal Loan",minC:580,maxC:720,minA:30000,maxA:1000000,rate:"16–28% p.a.",tenure:"12–48 months",emp:["salaried","self-employed"],tag:"",rn:22,docs:"Aadhaar, PAN, Income proof",reject:"Multiple defaults or written-off accounts",tip:"Good for semi-urban areas. Accepts lower CIBIL than most NBFCs.",url:"https://kogtafinancial.com",rating:3.8,city:["all","metro","tier2","tier3"]},
+  {name:"Hero FinCorp",cat:"NBFC",type:"Personal Loan",minC:650,maxC:750,minA:50000,maxA:3000000,rate:"12–28% p.a.",tenure:"6–60 months",emp:["salaried","self-employed"],tag:"",rn:18,docs:"Aadhaar, PAN, Salary/income proof, bank statement",reject:"CIBIL below 640 or very short employment",tip:"Hero Group backed. Strong digital process. Good for mid-range loans.",url:"https://herofincorp.com",rating:4.1,city:["all","metro","tier2"]},
+  {name:"Fullerton India (SMFG)",cat:"NBFC",type:"Personal Loan",minC:650,maxC:760,minA:50000,maxA:2500000,rate:"11.99–36% p.a.",tenure:"12–60 months",emp:["salaried","self-employed"],tag:"",rn:18,docs:"Aadhaar, PAN, Salary slip, 6M bank statement",reject:"CIBIL below 630 or income below ₹20,000",tip:"Now SMFG India Credit. Japanese-backed. Good rates.",url:"https://smfgindiacredit.com",rating:4.2,city:["all","metro","tier2"]},
+  {name:"Tata Capital",cat:"NBFC",type:"Personal Loan",minC:650,maxC:770,minA:75000,maxA:3500000,rate:"10.99–26% p.a.",tenure:"12–72 months",emp:["salaried","self-employed"],tag:"",rn:17,docs:"Aadhaar, PAN, Salary slip, ITR, bank statement",reject:"CIBIL below 640 or job instability",tip:"Tata Group trust. One of best NBFCs for salaried individuals.",url:"https://tatacapital.com",rating:4.4,city:["all","metro","tier2"]},
+  {name:"Bajaj Finserv",cat:"NBFC",type:"Personal Loan",minC:685,maxC:800,minA:100000,maxA:4000000,rate:"11–27% p.a.",tenure:"12–96 months",emp:["salaried","self-employed"],tag:"Popular NBFC",rn:16,docs:"Aadhaar, PAN, Salary slip, bank statement",reject:"CIBIL below 680 or no income proof",tip:"India's most popular NBFC. Pre-approved offers often available.",url:"https://bajajfinserv.in",rating:4.5,city:["all","metro","tier2","tier3"]},
+  {name:"Mahindra Finance",cat:"NBFC",type:"Personal Loan",minC:640,maxC:740,minA:50000,maxA:1500000,rate:"14–24% p.a.",tenure:"12–60 months",emp:["salaried","self-employed"],tag:"",rn:19,docs:"Aadhaar, PAN, Income proof, bank statement",reject:"CIBIL below 630 or no regular income",tip:"Strong in rural/semi-urban. Good if Bajaj rejects.",url:"https://mahindrafinance.com",rating:4.0,city:["all","metro","tier2","tier3"]},
+  {name:"Bandhan Bank",cat:"Private Bank",type:"Personal Loan",minC:680,maxC:750,minA:50000,maxA:2000000,rate:"11.55–22% p.a.",tenure:"12–60 months",emp:["salaried","self-employed"],tag:"",rn:17,docs:"Aadhaar, PAN, Salary slip, bank statement, Form 16",reject:"CIBIL below 670 or income below ₹25,000",tip:"Lower CIBIL threshold than most private banks. Good stepping stone.",url:"https://bandhanbank.com",rating:4.1,city:["all","metro","tier2"]},
+  {name:"IndusInd Bank",cat:"Private Bank",type:"Personal Loan",minC:700,maxC:760,minA:100000,maxA:5000000,rate:"10.49–26% p.a.",tenure:"12–60 months",emp:["salaried","self-employed"],tag:"",rn:16,docs:"Aadhaar, PAN, Salary slips, Form 16, bank statement",reject:"CIBIL below 690 or employment below 2 years",tip:"Competitive rates. Check for pre-approved offers.",url:"https://indusind.com",rating:4.2,city:["all","metro","tier2"]},
+  {name:"RBL Bank",cat:"Private Bank",type:"Personal Loan",minC:700,maxC:760,minA:100000,maxA:2000000,rate:"14–23% p.a.",tenure:"12–60 months",emp:["salaried","self-employed"],tag:"",rn:18,docs:"Aadhaar, PAN, Salary slip, 3M bank statement",reject:"CIBIL below 690 or income below ₹25,000",tip:"Faster processing than larger banks. Good for moderate amounts.",url:"https://rblbank.com",rating:4.0,city:["all","metro","tier2"]},
+  {name:"Yes Bank",cat:"Private Bank",type:"Personal Loan",minC:700,maxC:760,minA:100000,maxA:4000000,rate:"10.99–20% p.a.",tenure:"12–60 months",emp:["salaried","self-employed"],tag:"",rn:15,docs:"Aadhaar, PAN, Salary slip, Form 16, bank statement",reject:"CIBIL below 690 or income instability",tip:"Competitive rates. Check for festive offers.",url:"https://yesbank.in",rating:4.0,city:["all","metro","tier2"]},
+  {name:"Federal Bank",cat:"Private Bank",type:"Personal Loan",minC:700,maxC:760,minA:50000,maxA:2500000,rate:"11–18% p.a.",tenure:"12–60 months",emp:["salaried"],tag:"",rn:14,docs:"Aadhaar, PAN, Salary slip, Form 16, bank statement",reject:"Self-employed or CIBIL below 690",tip:"Excellent rates for salaried borrowers.",url:"https://federalbank.co.in",rating:4.2,city:["all","metro","tier2"]},
+  {name:"South Indian Bank",cat:"Private Bank",type:"Personal Loan",minC:700,maxC:760,minA:50000,maxA:2000000,rate:"10.85–18% p.a.",tenure:"12–60 months",emp:["salaried"],tag:"",rn:14,docs:"Aadhaar, PAN, Salary slip, bank statement",reject:"Self-employed or CIBIL below 690",tip:"Among lowest rates in private banks. Strong in South India.",url:"https://southindianbank.com",rating:4.1,city:["all","metro","tier2"]},
+  {name:"DCB Bank",cat:"Private Bank",type:"Personal Loan",minC:700,maxC:760,minA:100000,maxA:2000000,rate:"12–21% p.a.",tenure:"12–60 months",emp:["salaried","self-employed"],tag:"",rn:16,docs:"Aadhaar, PAN, Salary slip/ITR, bank statement",reject:"CIBIL below 690 or no stable income",tip:"Accepts self-employed among private banks.",url:"https://dcbbank.com",rating:3.9,city:["all","metro","tier2"]},
+  {name:"Karur Vysya Bank",cat:"Private Bank",type:"Personal Loan",minC:700,maxC:760,minA:50000,maxA:1500000,rate:"12–18% p.a.",tenure:"12–60 months",emp:["salaried"],tag:"",rn:15,docs:"Aadhaar, PAN, Salary slip, bank statement",reject:"Self-employed or CIBIL below 690",tip:"Good for South India salaried borrowers.",url:"https://kvb.co.in",rating:4.0,city:["all","metro","tier2"]},
+  {name:"Axis Bank",cat:"Private Bank",type:"Personal Loan",minC:720,maxC:900,minA:50000,maxA:4000000,rate:"10.49–22% p.a.",tenure:"12–60 months",emp:["salaried","self-employed"],tag:"",rn:15,docs:"Aadhaar, PAN, Salary slip, Form 16, 6M bank statement",reject:"CIBIL below 720 or income below ₹25,000",tip:"Check Axis app for pre-approved offer — often instant for existing customers.",url:"https://axisbank.com",rating:4.3,city:["all","metro","tier2"]},
+  {name:"Kotak Mahindra Bank",cat:"Private Bank",type:"Personal Loan",minC:730,maxC:900,minA:50000,maxA:4000000,rate:"10.99–24% p.a.",tenure:"12–60 months",emp:["salaried","self-employed"],tag:"",rn:16,docs:"Aadhaar, PAN, Salary slip, Form 16, bank statement",reject:"CIBIL below 720",tip:"Kotak 811 account holders often get pre-approved loans instantly.",url:"https://kotak.com",rating:4.3,city:["all","metro","tier2"]},
+  {name:"ICICI Bank",cat:"Private Bank",type:"Personal Loan",minC:750,maxC:900,minA:50000,maxA:5000000,rate:"10.65–16% p.a.",tenure:"12–72 months",emp:["salaried","self-employed"],tag:"",rn:13,docs:"Aadhaar, PAN, Salary slip, Form 16, 6M bank statement",reject:"CIBIL below 740 or income below ₹30,000",tip:"Existing ICICI account holders get pre-approved offers. Lowest rates.",url:"https://icicibank.com",rating:4.4,city:["all","metro","tier2"]},
+  {name:"HDFC Bank",cat:"Private Bank",type:"Personal Loan",minC:750,maxC:900,minA:50000,maxA:4000000,rate:"10.5–21% p.a.",tenure:"12–60 months",emp:["salaried","self-employed"],tag:"",rn:14,docs:"Aadhaar, PAN, Salary slip, Form 16, 3M bank statement",reject:"CIBIL below 740 or income below ₹25,000",tip:"HDFC account holders often get instant pre-approved loans via net banking.",url:"https://hdfcbank.com",rating:4.4,city:["all","metro","tier2"]},
+  {name:"SBI",cat:"Govt Bank",type:"Personal Loan",minC:750,maxC:900,minA:25000,maxA:2000000,rate:"11–14% p.a.",tenure:"12–72 months",emp:["salaried"],tag:"Lowest rate",rn:12,docs:"Aadhaar, PAN, Salary slip, Form 16, SBI account preferred",reject:"Self-employed, CIBIL below 750, non-SBI salary",tip:"YONO SBI app makes it fully digital. Best rates for govt salaried employees.",url:"https://sbi.co.in",rating:4.2,city:["all","metro","tier2","tier3"]},
+  {name:"PNB",cat:"Govt Bank",type:"Personal Loan",minC:750,maxC:900,minA:25000,maxA:1000000,rate:"10.4–16.95% p.a.",tenure:"12–60 months",emp:["salaried"],tag:"",rn:13,docs:"Aadhaar, PAN, Salary slip, Form 16",reject:"Self-employed, CIBIL below 740",tip:"Very low rates for PNB account holders.",url:"https://pnbindia.in",rating:4.0,city:["all","metro","tier2","tier3"]},
+  {name:"Bank of Baroda",cat:"Govt Bank",type:"Personal Loan",minC:750,maxC:900,minA:25000,maxA:1500000,rate:"10.9–18.25% p.a.",tenure:"12–60 months",emp:["salaried"],tag:"",rn:14,docs:"Aadhaar, PAN, Salary slip, bank statement",reject:"CIBIL below 740, self-employed",tip:"Baroda My World app offers quick pre-approved personal loans.",url:"https://bankofbaroda.in",rating:4.0,city:["all","metro","tier2","tier3"]},
+  {name:"Canara Bank",cat:"Govt Bank",type:"Personal Loan",minC:750,maxC:900,minA:25000,maxA:1000000,rate:"10.95–15% p.a.",tenure:"12–60 months",emp:["salaried"],tag:"",rn:13,docs:"Aadhaar, PAN, Salary slip, Form 16",reject:"CIBIL below 740, non-salaried",tip:"Very competitive rates. Good for existing Canara account holders.",url:"https://canarabank.com",rating:4.0,city:["all","metro","tier2","tier3"]},
+  {name:"Union Bank",cat:"Govt Bank",type:"Personal Loan",minC:750,maxC:900,minA:25000,maxA:1500000,rate:"11.35–14.5% p.a.",tenure:"12–60 months",emp:["salaried"],tag:"",rn:12,docs:"Aadhaar, PAN, Salary slip, Form 16",reject:"Self-employed, CIBIL below 740",tip:"Good for govt employees. Union Bank VYOM app for digital application.",url:"https://unionbankofindia.co.in",rating:4.0,city:["all","metro","tier2","tier3"]},
+  {name:"IndiaLends",cat:"Aggregator",type:"Loan Aggregator",minC:600,maxC:900,minA:50000,maxA:5000000,rate:"10.25–30% p.a.",tenure:"12–60 months",emp:["salaried","self-employed"],tag:"Compare platform",rn:16,docs:"Aadhaar, PAN, Income proof",reject:"CIBIL below 580",tip:"Aggregator — one application, multiple lender quotes. Saves time.",url:"https://indialends.com",rating:4.3,city:["all","metro","tier2"]},
+  {name:"BankBazaar",cat:"Aggregator",type:"Loan Aggregator",minC:650,maxC:900,minA:50000,maxA:5000000,rate:"10.5–32% p.a.",tenure:"12–60 months",emp:["salaried","self-employed"],tag:"Compare platform",rn:17,docs:"Aadhaar, PAN, Income proof",reject:"CIBIL below 600",tip:"India's largest loan marketplace. Compares 40+ lenders instantly.",url:"https://bankbazaar.com",rating:4.4,city:["all","metro","tier2"]},
+];
+
+const CC={
+  "Fintech":{bg:"#E0F4F5",text:"#0B6E72",bd:"#5DCAA5"},
+  "Fintech NBFC":{bg:"#E8F0FE",text:"#1A5CDB",bd:"#4A7FE8"},
+  "NBFC":{bg:"#F0EBFF",text:"#5B3DAE",bd:"#9B7FDD"},
+  "Private Bank":{bg:"#FEF3E2",text:"#854F0B",bd:"#EF9F27"},
+  "Govt Bank":{bg:"#EAF3DE",text:"#3B6D11",bd:"#639922"},
+  "Aggregator":{bg:"#FCEAF2",text:"#A0295C",bd:"#D4537E"},
+};
+
+/* ========== LANG ========== */
+const LANG={
+  en:{
+    'lbl-title':'🔍 Check Your Loan Eligibility',
+    'lbl-cibil':'YOUR CIBIL SCORE',
+    'lbl-emp':'EMPLOYMENT TYPE',
+    'lbl-income':'MONTHLY INCOME (₹)',
+    'lbl-income-note':'Used to estimate max eligible loan',
+    'lbl-amt':'LOAN AMOUNT NEEDED',
+    'lbl-city':'YOUR CITY / STATE',
+    'lbl-purpose':'LOAN PURPOSE',
+    'lbl-existing':'EXISTING LOANS / EMIs',
+    'lbl-btn':'⚡ Check Eligibility Now',
+  },
+  hi:{
+    'lbl-title':'🔍 अपनी लोन पात्रता जांचें',
+    'lbl-cibil':'आपका सिबिल स्कोर',
+    'lbl-emp':'रोजगार का प्रकार',
+    'lbl-income':'मासिक आय (₹)',
+    'lbl-income-note':'अधिकतम पात्र लोन अनुमान के लिए',
+    'lbl-amt':'आवश्यक लोन राशि',
+    'lbl-city':'आपका शहर / राज्य',
+    'lbl-purpose':'लोन का उद्देश्य',
+    'lbl-existing':'मौजूदा लोन / ईएमआई',
+    'lbl-btn':'⚡ अभी पात्रता जांचें',
+  }
+};
+let curLang='en';
+
+function setLang(l,el){
+  curLang=l;
+  document.querySelectorAll('.lang-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  const t=LANG[l];
+  Object.keys(t).forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=t[id];});
+}
+
+/* ========== PAGE TABS ========== */
+function showPage(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  const tabs=document.querySelectorAll('.tab-btn');
+  const order=['checker','emi','compare','guide','tips','faq'];
+  const idx=order.indexOf(p);
+  if(tabs[idx])tabs[idx].classList.add('active');
+}
+
+/* ========== CIBIL SLIDER ========== */
+function getCL(v){
+  if(v<500)return{l:'Very Poor',c:'#C0392B',bg:'#FDEDEC'};
+  if(v<600)return{l:'Poor',c:'#E67E22',bg:'#FEF3E2'};
+  if(v<650)return{l:'Below Average',c:'#F39C12',bg:'#FFFDE7'};
+  if(v<700)return{l:'Fair',c:'#27AE60',bg:'#E6F4EF'};
+  if(v<750)return{l:'Good',c:'#2980B9',bg:'#E8F0FE'};
+  return{l:'Excellent',c:'#5B3DAE',bg:'#F0EBFF'};
+}
+const sl=document.getElementById('cSlider');
+function updSlider(){
+  const v=+sl.value;const pct=(v-300)/600*100;
+  document.getElementById('mThumb').style.left=pct+'%';
+  document.getElementById('cibilVal').textContent=v;
+  const {l,c,bg}=getCL(v);
+  const tag=document.getElementById('cibilTag');
+  tag.textContent=l;tag.style.background=bg;tag.style.color=c;
+  document.getElementById('cibilVal').style.color=c;
+}
+sl.addEventListener('input',updSlider);updSlider();
+
+/* ========== FORMAT ========== */
+function fmt(n){return n>=100000?'₹'+(n/100000).toFixed(1)+'L':'₹'+(n/1000).toFixed(0)+'K';}
+function stars(r){const f=Math.round(r);return'★'.repeat(f)+'☆'.repeat(5-f)+' '+r.toFixed(1);}
+
+/* ========== COMPARE STATE ========== */
+let compareSet=[];
+function toggleCompare(name,btn){
+  const idx=compareSet.indexOf(name);
+  if(idx>=0){compareSet.splice(idx,1);btn.classList.remove('selected');btn.textContent='+ Compare';}
+  else if(compareSet.length<3){compareSet.push(name);btn.classList.add('selected');btn.textContent='✓ Added';}
+  else{alert('You can compare up to 3 lenders at a time.');}
+  const bar=document.getElementById('compareBar');
+  if(compareSet.length>0){bar.classList.add('show');document.getElementById('compareNames').textContent='Comparing: '+compareSet.join(' vs ');}
+  else{bar.classList.remove('show');}
+}
+function clearCompare(){compareSet=[];document.querySelectorAll('.btn-cmp').forEach(b=>{b.classList.remove('selected');b.textContent='+ Compare';});document.getElementById('compareBar').classList.remove('show');}
+function goCompare(){
+  if(compareSet.length<2){alert('Please select at least 2 lenders to compare.');return;}
+  const s1=document.getElementById('cmp1'),s2=document.getElementById('cmp2'),s3=document.getElementById('cmp3');
+  s1.value=compareSet[0]||'';s2.value=compareSet[1]||'';s3.value=compareSet[2]||'';
+  renderCompare();showPage('compare');
+}
+
+/* ========== CHECKER ========== */
+let curFilter='All',curResults=[];
+
+function runCheck(){
+  const cibil=+sl.value,emp=document.getElementById('employment').value;
+  const amt=+document.getElementById('loanAmt').value;
+  const income=+document.getElementById('income').value||0;
+  const city=document.getElementById('city').value;
+  const existing=document.getElementById('existing').value;
+
+  curResults=LENDERS.filter(l=>{
+    const cityOk=l.city.includes('all')||l.city.includes(city)||city==='all';
+    const existOk=existing==='defaulted'?l.minC<=500:true;
+    return cibil>=l.minC&&cibil<=l.maxC&&l.emp.includes(emp)&&amt>=l.minA&&amt<=l.maxA&&cityOk;
+  });
+
+  document.getElementById('resultsSection').style.display='block';
+  curFilter='All';
+  document.querySelectorAll('.pill').forEach(p=>p.classList.remove('active'));
+  document.querySelector('.pill').classList.add('active');
+  document.getElementById('sortSel').value='default';
+
+  const {l}=getCL(cibil);
+  document.getElementById('resultSub').textContent=`for CIBIL ${cibil} (${l}) · ${emp} · ${fmt(amt)}`;
+
+  const ii=document.getElementById('incomeInsight');
+  if(income>0){
+    const maxLoan=income*15;const maxEMI=income*0.45;
+    ii.style.display='block';
+    ii.innerHTML=`<strong>💡 Income Insight:</strong> Based on ₹${income.toLocaleString('en-IN')}/month income — estimated max loan eligibility: <strong>${fmt(maxLoan)}</strong>. Max comfortable EMI: <strong>₹${Math.round(maxEMI).toLocaleString('en-IN')}/month</strong>.`;
+  } else {ii.style.display='none';}
+
+  renderResults();
+  document.getElementById('resultsSection').scrollIntoView({behavior:'smooth'});
+
+  // populate compare dropdowns
+  ['cmp1','cmp2','cmp3'].forEach(id=>{
+    const sel=document.getElementById(id);
+    const cur=sel.value;
+    sel.innerHTML='<option value="">-- Select --</option>';
+    curResults.forEach(l=>{sel.innerHTML+=`<option value="${l.name}">${l.name}</option>`;});
+    if(cur)sel.value=cur;
+  });
+}
+
+function setFilter(cat,el){
+  curFilter=cat;
+  document.querySelectorAll('.pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  renderResults();
+}
+
+function renderResults(){
+  const sort=document.getElementById('sortSel').value;
+  let list=curFilter==='All'?[...curResults]:curResults.filter(l=>l.cat===curFilter);
+  if(sort==='rate_low')list.sort((a,b)=>a.rn-b.rn);
+  else if(sort==='amount_high')list.sort((a,b)=>b.maxA-a.maxA);
+  else if(sort==='cibil_low')list.sort((a,b)=>a.minC-b.minC);
+  else if(sort==='tenure_long')list.sort((a,b)=>{const p=t=>{const m=t.match(/(\d+)/g);return m?+m[m.length-1]:0};return p(b.tenure)-p(a.tenure);});
+
+  document.getElementById('resultCount').textContent=list.length+' lender'+(list.length!==1?'s':'')+' found';
+  const grid=document.getElementById('lenderGrid');
+  const noR=document.getElementById('noResult');
+  if(!list.length){grid.innerHTML='';noR.style.display='block';return;}
+  noR.style.display='none';
+
+  grid.innerHTML=list.map((l,i)=>{
+    const cc=CC[l.cat]||CC['NBFC'];
+    const inCompare=compareSet.includes(l.name);
+    return`<div class="lc" id="lc${i}">
+      <div class="lc-top">
+        <div>
+          <div class="lc-name">${l.name}</div>
+          <div class="lc-sub">${l.type}</div>
+        </div>
+        <div class="badges">
+          ${l.tag?`<span class="badge" style="background:#E8F0FE;color:#1A5CDB">${l.tag}</span>`:''}
+          <span class="badge" style="background:${cc.bg};color:${cc.text};border:1px solid ${cc.bd}">${l.cat}</span>
+        </div>
+      </div>
+      <div style="font-size:12px;color:#F39C12;margin-bottom:7px">${stars(l.rating)}</div>
+      <div class="lc-stats">
+        <div class="ls"><div class="sk">Interest Rate</div><div class="sv">${l.rate}</div></div>
+        <div class="ls"><div class="sk">Loan Range</div><div class="sv">${fmt(l.minA)} – ${fmt(l.maxA)}</div></div>
+        <div class="ls"><div class="sk">Tenure</div><div class="sv">${l.tenure}</div></div>
+        <div class="ls"><div class="sk">Min CIBIL</div><div class="sv">${l.minC===0?'No minimum':l.minC+'+'}</div></div>
+      </div>
+      <div class="lc-foot">
+        <button class="btn-det" onclick="toggleDet(${i})">📄 Details</button>
+        <button class="btn-cmp ${inCompare?'selected':''}" onclick="toggleCompare('${l.name}',this)">${inCompare?'✓ Added':'+ Compare'}</button>
+        <button class="btn-app" onclick="window.open('${l.url}','_blank')">Apply Now →</button>
+      </div>
+      <div class="lc-det" id="det${i}">
+        <div class="det-grid">
+          <div class="drow"><span class="dk">Documents</span><span class="dv">${l.docs}</span></div>
+          <div class="drow"><span class="dk">For</span><span class="dv">${l.emp.join(', ')}</span></div>
+        </div>
+        <div class="warn-box"><strong>⚠️ Common rejection reasons</strong>${l.reject}</div>
+        <div class="tip-box"><strong>💡 Pro tip</strong>${l.tip}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleDet(i){
+  const d=document.getElementById('det'+i);
+  d.classList.toggle('open');
+  const b=document.querySelector(`#lc${i} .btn-det`);
+  b.textContent=d.classList.contains('open')?'▲ Hide':'📄 Details';
+}
+
+/* ========== EMI CALC ========== */
+function calcEMI(){
+  const P=+document.getElementById('emiAmt').value||100000;
+  const r=(+document.getElementById('emiRate').value||18)/12/100;
+  const n=+document.getElementById('emiTenure').value||24;
+  const fee=(+document.getElementById('procFee').value||2)/100*P;
+  const emi=r===0?P/n:P*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1);
+  const total=emi*n;const interest=total-P;const totalCost=total+fee;
+  const pPct=Math.round(P/totalCost*100);const iPct=Math.round(interest/totalCost*100);const fPct=100-pPct-iPct;
+
+  document.getElementById('emiResult').innerHTML=`
+    <div class="emi-box"><div class="ev">₹${Math.round(emi).toLocaleString('en-IN')}</div><div class="ek">Monthly EMI</div></div>
+    <div class="emi-box"><div class="ev">₹${Math.round(interest).toLocaleString('en-IN')}</div><div class="ek">Total Interest</div></div>
+    <div class="emi-box"><div class="ev">₹${Math.round(fee).toLocaleString('en-IN')}</div><div class="ek">Processing Fee</div></div>
+    <div class="emi-box"><div class="ev">₹${Math.round(totalCost).toLocaleString('en-IN')}</div><div class="ek">Total Cost</div></div>`;
+
+  document.getElementById('emiBreakdown').innerHTML=`
+    <div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:8px">Cost Breakdown</div>
+    <div class="emi-seg"><span style="width:12px;height:12px;background:#1A5CDB;border-radius:2px;display:inline-block"></span><span style="flex:1">Principal</span><span>${pPct}%</span></div>
+    <div class="emi-seg"><span style="width:12px;height:12px;background:#E24B4A;border-radius:2px;display:inline-block"></span><span style="flex:1">Interest</span><span>${iPct}%</span></div>
+    <div class="emi-seg"><span style="width:12px;height:12px;background:#F39C12;border-radius:2px;display:inline-block"></span><span style="flex:1">Processing Fee</span><span>${fPct}%</span></div>
+    <div class="emi-chart"><div style="width:${pPct}%;background:#1A5CDB"></div><div style="width:${iPct}%;background:#E24B4A"></div><div style="flex:1;background:#F39C12"></div></div>`;
+
+  // amortisation table (first 6 + last row)
+  let bal=P,rows='';
+  for(let m=1;m<=Math.min(n,6);m++){
+    const int=bal*r;const prin=emi-int;bal-=prin;
+    rows+=`<tr><td>${m}</td><td>₹${Math.round(emi).toLocaleString('en-IN')}</td><td>₹${Math.round(prin).toLocaleString('en-IN')}</td><td>₹${Math.round(int).toLocaleString('en-IN')}</td><td>₹${Math.max(0,Math.round(bal)).toLocaleString('en-IN')}</td></tr>`;
+  }
+  if(n>6){rows+=`<tr><td colspan="5" style="text-align:center;color:var(--gray4);font-size:11px">… ${n-6} more months …</td></tr>`;}
+  document.getElementById('emiScheduleWrap').innerHTML=`
+    <div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:8px">Amortisation Schedule (first 6 months)</div>
+    <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px">
+      <thead><tr style="background:var(--navy);color:#fff"><th style="padding:7px 10px;text-align:left">Month</th><th style="padding:7px 10px">EMI</th><th style="padding:7px 10px">Principal</th><th style="padding:7px 10px">Interest</th><th style="padding:7px 10px">Balance</th></tr></thead>
+      <tbody>${rows}</tbody></table></div>`;
+}
+calcEMI();
+
+/* ========== COMPARE ========== */
+function renderCompare(){
+  const ids=['cmp1','cmp2','cmp3'].map(id=>document.getElementById(id).value).filter(Boolean);
+  if(ids.length<2){document.getElementById('compareOut').innerHTML='<div class="card" style="text-align:center;color:var(--gray4);font-size:14px;padding:2rem">Select at least 2 lenders to compare</div>';return;}
+  const sel=ids.map(n=>LENDERS.find(l=>l.name===n)).filter(Boolean);
+  const fields=[
+    {k:'Interest Rate',v:l=>l.rate,best:l=>l.rn,bestFn:'min'},
+    {k:'Min CIBIL',v:l=>l.minC===0?'No minimum':l.minC+'+',best:l=>l.minC,bestFn:'min'},
+    {k:'Max Loan',v:l=>fmt(l.maxA),best:l=>l.maxA,bestFn:'max'},
+    {k:'Min Loan',v:l=>fmt(l.minA),best:l=>l.minA,bestFn:'min'},
+    {k:'Tenure',v:l=>l.tenure,best:null},
+    {k:'Employment',v:l=>l.emp.join(', '),best:null},
+    {k:'Loan Type',v:l=>l.type,best:null},
+    {k:'Rating',v:l=>stars(l.rating),best:l=>l.rating,bestFn:'max'},
+    {k:'Documents',v:l=>l.docs,best:null},
+    {k:'Category',v:l=>l.cat,best:null},
+    {k:'Rejection Risk',v:l=>l.reject,best:null},
+    {k:'Pro Tip',v:l=>l.tip,best:null},
+  ];
+  let thead='<tr><th>Parameter</th>'+sel.map(l=>`<th>${l.name}</th>`).join('')+'</tr>';
+  let tbody=fields.map(f=>{
+    let bestIdx=-1;
+    if(f.best){
+      const vals=sel.map(l=>f.best(l));
+      const bv=f.bestFn==='min'?Math.min(...vals):Math.max(...vals);
+      bestIdx=vals.indexOf(bv);
+    }
+    const tds=sel.map((l,i)=>`<td class="${bestIdx===i?'best':''}" style="font-size:12px">${f.v(l)}</td>`).join('');
+    return`<tr><td style="font-weight:600;font-size:12px;color:var(--gray4)">${f.k}</td>${tds}</tr>`;
+  }).join('');
+  const applyBtns=`<tr><td></td>${sel.map(l=>`<td><button class="btn-app" style="width:100%;margin-top:4px" onclick="window.open('${l.url}','_blank')">Apply →</button></td>`).join('')}</tr>`;
+  document.getElementById('compareOut').innerHTML=`<div class="card" style="overflow-x:auto"><table class="cmp-table"><thead>${thead}</thead><tbody>${tbody}${applyBtns}</tbody></table><p style="font-size:11px;color:var(--gray3);margin-top:8px">🟢 Green = best value in this row</p></div>`;
+}
+
+// pre-populate compare dropdowns
+LENDERS.forEach(l=>{
+  ['cmp1','cmp2','cmp3'].forEach(id=>{
+    document.getElementById(id).innerHTML+= `<option value="${l.name}">${l.name}</option>`;
+  });
+});
+
+/* ========== WHATSAPP ========== */
+function shareWhatsApp(){
+  const cibil=sl.value,{l}=getCL(+cibil);
+  const count=curResults.length;
+  const top3=curResults.slice(0,3).map(x=>x.name).join(', ');
+  const msg=`🏦 *LoanMatch India*\nMy CIBIL Score: *${cibil}* (${l})\nEligible Lenders: *${count}+*\nTop Options: ${top3}\n\nCheck your eligibility free at LoanMatch India!`;
+  window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');
+}
+</script>
+</body>
+</html>
